@@ -1,0 +1,112 @@
+---
+import Section from "./Section.astro";
+import Text from "./Text.astro";
+import { experience, education } from "../data/site";
+---
+
+<Section id="experience" index="04" eyebrow="Experience" title="5+ years of building." intro={experience.intro}>
+  <ol class="rows measure">
+    {
+      experience.roles.map((role, i) => (
+        <li class="row reveal" style={`--i: ${i}`}>
+          <span class="row-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div class="role">
+            <p class="label role-period">
+              <Text value={role.period} />
+            </p>
+            <h3>
+              <Text value={role.title} />
+            </h3>
+            <p class="role-org">
+              <Text value={role.org} />
+            </p>
+            <ul class="role-points">
+              {role.points.map((point) => <Text as="li" value={point} />)}
+            </ul>
+            <ul class="tags" aria-label="Technologies">
+              {role.tags.map((tag) => <Text as="li" value={tag} class="tag" />)}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="edu measure reveal">
+    <h3 class="label edu-title">Education</h3>
+    <ul class="edu-list">
+      {
+        education.map((e) => (
+          <li class="edu-item">
+            <p class="label role-period">{e.period}</p>
+            <p class="edu-study">{e.study}</p>
+            <p class="role-org">
+              {e.school} · {e.unit}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .role {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  h3 {
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+  }
+
+  h3 :global(.placeholder),
+  .role-org :global(.placeholder) {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-transform: none;
+  }
+
+  .role-org {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+
+  .edu {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .edu-title {
+    margin-bottom: 1rem;
+    font-size: var(--step--2);
+    color: var(--signal);
+  }
+
+  .edu-item {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+  }
+
+  .edu-study {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .role-points {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.25rem 0 0.25rem 1rem;
+    border-left: 2px solid var(--accent);
+    color: var(--text-2);
+  }
+</style>

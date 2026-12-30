@@ -1,0 +1,54 @@
+---
+import Section from "./Section.astro";
+import Text from "./Text.astro";
+import Display from "./Display.astro";
+import { skills } from "../data/site";
+---
+
+<Section id="skills" index="02" eyebrow="Skills" title="Five areas of practice.">
+  <ol class="rows measure">
+    {
+      skills.map((skill, i) => (
+        <li class="row skill-row reveal" style={`--i: ${i % 3}`} data-hint-section="skills" data-hint-index={i} data-hint-label={skill.title}>
+          <span class="row-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div class="skill">
+            <h3><Display value={skill.title} /></h3>
+            <p class="lead">{skill.summary}</p>
+            <ul class="tags skill-tags" aria-label={`${skill.title}: tools and topics`}>
+              {skill.items.map((item) => <Text as="li" value={item} class="tag" />)}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  .skill {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .skill-row h3 {
+    transition: color 0.25s var(--ease), transform 0.35s var(--ease);
+  }
+
+  .skill-row:hover h3 {
+    color: var(--accent);
+    transform: translateX(6px);
+  }
+
+  .skill-row:hover :global(.row-num) {
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+  }
+
+  .skill-tags {
+    padding: 0.2rem 0 0.2rem 1rem;
+    border-left: 2px solid var(--accent);
+  }
+</style>

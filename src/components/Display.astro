@@ -1,0 +1,30 @@
+---
+/**
+ * Text for the big uppercase headings. Words listed in `keepCase` (src/data/site.ts),
+ * such as n8n, keep their own capitals.
+ */
+import Text from "./Text.astro";
+import { isPlaceholder, keepCase } from "../data/site";
+
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+const words = value.split(/(\s+)/);
+const keep = (word: string) => keepCase.some((k) => k.toLowerCase() === word.toLowerCase());
+---
+
+{
+  isPlaceholder(value) ? (
+    <Text value={value} />
+  ) : (
+    words.map((word) => (keep(word) ? <span class="keep-case">{word}</span> : word))
+  )
+}
+
+<style>
+  .keep-case {
+    text-transform: none;
+  }
+</style>

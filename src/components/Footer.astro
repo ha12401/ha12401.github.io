@@ -1,0 +1,52 @@
+---
+import Icon from "./Icon.astro";
+import { site, isPlaceholder } from "../data/site";
+
+const year = new Date().getFullYear();
+const owner = isPlaceholder(site.name) ? site.role : site.name;
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p class="label">© {year} {owner}</p>
+    <p class="label muted">Built with Astro · press <kbd>/</kbd> to search</p>
+    <a class="line-link to-top" href="#home">Back to top <Icon name="arrow-up" /></a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .to-top {
+    font-size: var(--step--2);
+  }
+
+  @media (max-width: 899.98px) {
+    .footer {
+      margin-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .footer {
+      margin-bottom: var(--status-h);
+    }
+  }
+</style>

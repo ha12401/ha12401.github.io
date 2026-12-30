@@ -1,0 +1,20 @@
+---
+/** An editor-style file tab ("about.md ×"), decorative. */
+interface Props {
+  name?: string;
+}
+
+const { name } = Astro.props;
+const ext = name?.split(".").pop() ?? "";
+const badge: Record<string, string> = { py: "PY", md: "MD", yml: "{ }", json: "{ }", ipynb: "NB", sh: ">_" };
+---
+
+{
+  name && (
+    <p class="file-tab" aria-hidden="true">
+      <span class={`ext ext-${ext}`}>{badge[ext] ?? ext.toUpperCase()}</span>
+      {name}
+      <span class="x">×</span>
+    </p>
+  )
+}

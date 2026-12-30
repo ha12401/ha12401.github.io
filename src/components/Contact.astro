@@ -1,0 +1,147 @@
+---
+import ExtLink from "./ExtLink.astro";
+import FileTab from "./FileTab.astro";
+import Icon from "./Icon.astro";
+import { contact, site, nav, isPlaceholder } from "../data/site";
+
+const handle = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const tel = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, "")}` : "";
+const hasEmail = site.email && !isPlaceholder(site.email);
+// Contact details, in the order they are listed.
+const details = [
+  { label: "Name", text: isPlaceholder(site.name) ? "" : site.name },
+  { label: "Email", text: hasEmail ? site.email : "", href: hasEmail ? `mailto:${site.email}` : "" },
+  { label: "Phone", text: site.phone, href: tel },
+  { label: "GitHub", text: isPlaceholder(site.github) ? "" : handle(site.github), href: site.github, external: true },
+  { label: "LinkedIn", text: isPlaceholder(site.linkedin) ? "" : handle(site.linkedin), href: site.linkedin, external: true },
+  { label: "Based in", text: site.location },
+].filter((d) => d.text);
+---
+
+<section id="contact" class="section contact" aria-labelledby="contact-title" data-section>
+  <div class="container">
+    <div class="measure contact-inner">
+      <div class="reveal"><FileTab name={nav.find((n) => n.id === "contact")?.file} /></div>
+      <p class="eyebrow reveal"><span class="num">07</span><span aria-hidden="true">·</span>Contact</p>
+      <h2 id="contact-title" class="contact-title reveal">{contact.title}.</h2>
+      <p class="lead contact-text reveal">{contact.text}</p>
+      <div class="contact-actions reveal">
+        <ExtLink href={site.email} label="Email me" icon="mail" variant="button" mailto todo="Add your email address" />
+        {
+          site.email && !isPlaceholder(site.email) && (
+            <button class="btn btn-outline" type="button" data-copy={site.email}>
+              Copy email
+            </button>
+          )
+        }
+        {
+          tel && (
+            <a class="btn btn-outline" href={tel}>
+              <Icon name="phone" /> Call {site.phone}
+            </a>
+          )
+        }
+        <span class="sr-only" role="status" data-copy-status></span>
+        <ExtLink href={site.resume} label="Résumé" variant="text" todo="Add your résumé (PDF)" />
+      </div>
+      <dl class="elsewhere reveal">
+        {
+          details.map((d) => (
+            <div class="elsewhere-row">
+              <dt class="label">{d.label}</dt>
+              <dd>
+                {d.href ? (
+                  <a class="handle" href={d.href} {...(d.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    {d.text}
+                  </a>
+                ) : (
+                  d.text
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<script>
+  // "Copy email" button: copies the address and says so (also to screen readers).
+  const button = document.querySelector<HTMLButtonElement>("[data-copy]");
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  button?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy || "");
+      button.textContent = "Copied";
+      if (status) status.textContent = "Email address copied";
+      setTimeout(() => (button.textContent = "Copy email"), 1800);
+    } catch {
+      window.location.href = `mailto:${button.dataset.copy}`;
+    }
+  });
+</script>
+
+<style>
+  .contact {
+    padding-bottom: clamp(4rem, 9vw, 7rem);
+  }
+
+  .contact-inner {
+    display: grid;
+    gap: 1.6rem;
+    justify-items: start;
+  }
+
+  .contact-title {
+    font-size: clamp(3.5rem, 2rem + 7vw, 8.5rem);
+    line-height: 0.86;
+  }
+
+  .contact-text {
+    max-width: 36rem;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+
+  .elsewhere {
+    width: 100%;
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .elsewhere-row {
+    display: grid;
+    grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .elsewhere-row :global(dd) {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+
+  .handle {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.3em;
+    transition: color 0.2s var(--ease);
+  }
+
+  .handle:hover {
+    color: var(--signal);
+  }
+</style>

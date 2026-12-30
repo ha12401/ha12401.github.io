@@ -1,0 +1,119 @@
+---
+import Section from "./Section.astro";
+import Text from "./Text.astro";
+import { about, skills, projects } from "../data/site";
+
+const stats = [
+  { value: "5+", label: "Years of experience" },
+  { value: String(skills.length).padStart(2, "0"), label: "Areas of practice" },
+  { value: String(projects.length).padStart(2, "0"), label: "Selected projects" },
+];
+---
+
+<Section id="about" index="01" eyebrow="About" title="Software, models and agents.">
+  <div class="measure about">
+    <div class="about-text reveal">
+      {about.paragraphs.map((p, i) => <Text as="p" value={p} class={i === 0 ? "lead" : "about-p"} />)}
+    </div>
+    <dl class="stats reveal" style="--i: 1">
+      {
+        stats.map((s) => (
+          <div class="stat">
+            <dt class="label">{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <dl class="spec reveal" style="--i: 2">
+      {
+        about.facts.map((fact) => (
+          <div class="spec-row">
+            <dt class="label">{fact.label}</dt>
+            <Text as="dd" value={fact.value} />
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Section>
+
+<style>
+  .about {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .about-text {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .about-text :global(.about-p) {
+    color: var(--text-2);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    padding: 1.25rem clamp(0.9rem, 2.5vw, 1.5rem);
+  }
+
+  .stat + .stat {
+    border-left: 1px solid var(--border);
+  }
+
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+    line-height: 0.85;
+    color: var(--accent);
+  }
+
+  .stat:first-child dd {
+    color: var(--signal);
+  }
+
+  .spec {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .spec-row :global(dd) {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .spec-row :global(dd .placeholder) {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+</style>

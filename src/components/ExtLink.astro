@@ -1,0 +1,58 @@
+---
+/**
+ * An outbound link. If the address is still a [placeholder], it renders as an amber chip
+ * instead of a broken link. An empty address renders nothing.
+ */
+import Icon from "./Icon.astro";
+import { isPlaceholder } from "../data/site";
+
+type IconName = "github" | "linkedin" | "mail" | "arrow" | "arrow-right" | "file";
+
+interface Props {
+  href?: string;
+  label: string;
+  icon?: IconName;
+  variant?: "button" | "ghost" | "icon" | "text";
+  /** Text shown while the address is still a placeholder. */
+  todo?: string;
+  mailto?: boolean;
+}
+
+const { href = "", label, icon, variant = "text", todo, mailto = false } = Astro.props;
+const empty = href.trim() === "";
+const placeholder = isPlaceholder(href);
+const url = mailto ? `mailto:${href}` : href;
+const external = /^https?:\/\//.test(url);
+const classes = {
+  button: "btn btn-signal",
+  ghost: "btn btn-outline",
+  icon: "icon-btn",
+  text: "line-link",
+}[variant];
+---
+
+{
+  empty ? null : placeholder ? (
+    <span class="placeholder-chip" title={`Placeholder: ${href} (edit src/data/site.ts)`}>
+      {icon && <Icon name={icon} class="chip-icon" />}
+      {todo ?? `Add ${label.toLowerCase()} link`}
+    </span>
+  ) : variant === "icon" ? (
+    <a class={classes} href={url} aria-label={label} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {icon && <Icon name={icon} />}
+    </a>
+  ) : (
+    <a class={classes} href={url} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {icon && <Icon name={icon} />}
+      <span>{label}</span>
+      {(variant === "text" || variant === "button") && <Icon name={external ? "arrow" : "arrow-right"} />}
+    </a>
+  )
+}
+
+<style>
+  .placeholder-chip :global(.chip-icon) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+</style>

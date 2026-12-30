@@ -1,0 +1,87 @@
+---
+/** A slow band of topics between the hero and the sections. Decorative: the same words are in Skills. */
+import { site, skills, keepCase } from "../data/site";
+
+const words = [...new Set([...site.focus, ...skills.flatMap((s) => s.items)])].filter((w) => !/^\[.*\]$/.test(w));
+const keep = (w: string) => keepCase.some((k) => k.toLowerCase() === w.toLowerCase());
+---
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {
+      [0, 1].map(() => (
+        <ul class="ticker-group">
+          {words.map((w, i) => (
+            <li class={`${i % 2 ? "outline" : ""} ${keep(w) ? "keep-case" : ""}`}>{w}</li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    border-block: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+  }
+
+  .ticker-group {
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker li {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.1rem 0 1.1rem 2rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .ticker li::after {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--signal);
+  }
+
+  .ticker li.outline {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+  }
+
+  .ticker li.keep-case {
+    text-transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker-track {
+      animation: slide 60s linear infinite;
+    }
+
+    .ticker:hover .ticker-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

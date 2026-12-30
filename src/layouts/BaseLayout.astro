@@ -1,0 +1,119 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/big-shoulders";
+import displayFont from "@fontsource-variable/big-shoulders/files/big-shoulders-latin-wght-normal.woff2?url";
+import "../styles/global.css";
+import { site, education, isPlaceholder } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const name = isPlaceholder(site.name) ? "" : site.name;
+const {
+  title = name ? `${name} · ${site.role}` : `${site.role} · Applied AI & AI Agents`,
+  description = `${site.headline} ${site.summary}`,
+  noindex = false,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`${base}og.png`, Astro.site);
+const sameAs = [site.github, site.linkedin].filter((url) => url && !isPlaceholder(url));
+
+const person = name
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name,
+      jobTitle: site.role,
+      alumniOf: education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
+      ...(isPlaceholder(site.email) ? {} : { email: `mailto:${site.email}` }),
+      ...(site.phone ? { telephone: site.phone.replace(/[^\d+]/g, "") } : {}),
+      url: canonical.href,
+      sameAs,
+      knowsAbout: [
+        "Software engineering",
+        "Machine learning",
+        "Applied AI",
+        "AI agents",
+        "Automation",
+        "Model evaluation",
+        "Benchmarking",
+        "Python",
+      ],
+    }
+  : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#1b2434" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {person && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <script is:inline>
+      // Runs before the page paints, so the saved theme never flashes.
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        var theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch (e) {}
+        // Dark unless the visitor picked light with the theme button.
+        root.dataset.theme = theme === "light" ? "light" : "dark";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      // Fade sections in as they scroll into view (skipped when the visitor prefers less motion).
+      const items = document.querySelectorAll<HTMLElement>(".reveal");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce || !("IntersectionObserver" in window)) {
+        items.forEach((el) => el.classList.add("is-visible"));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+        );
+        items.forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>

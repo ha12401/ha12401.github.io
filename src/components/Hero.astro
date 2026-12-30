@@ -1,0 +1,315 @@
+---
+import Icon from "./Icon.astro";
+import Text from "./Text.astro";
+import ExtLink from "./ExtLink.astro";
+import ParticleField from "./ParticleField.astro";
+import FileTab from "./FileTab.astro";
+import { site, nav, isPlaceholder } from "../data/site";
+
+const named = !isPlaceholder(site.name);
+const [first, ...rest] = named ? site.name.split(/\s+/) : [site.name];
+let n = 0;
+// Each letter gets an index so the letters can rise one after another.
+const letters = (word: string) => [...word].map((ch) => ({ ch, d: n++ }));
+const line1 = letters(first);
+const line2 = letters(rest.join(" "));
+---
+
+<section id="home" class="hero" aria-labelledby="hero-title" data-section>
+  <div class="container hero-inner">
+    <div class="hero-tab"><FileTab name={nav[0].file} /></div>
+    <div class="hero-meta">
+      <p class="meta-role label">
+        <span class="meta-strong">{site.role}</span>
+        <span>{site.focus.join("\u00a0· ")}</span>
+      </p>
+      <p class="meta-place label">
+        {site.location && <Text value={site.location} />}
+      </p>
+      <div class="meta-side">
+        {
+          site.availability && (
+            <p class="meta-status label">
+              <span class="status-dot" aria-hidden="true" />
+              <Text value={site.availability} />
+            </p>
+          )
+        }
+        <div class="meta-links">
+          <ExtLink href={site.github} label="GitHub" icon="github" variant="icon" />
+          <ExtLink href={site.linkedin} label="LinkedIn" icon="linkedin" variant="icon" />
+        </div>
+      </div>
+    </div>
+
+    <div class="name-wrap">
+      <h1 id="hero-title" class="hero-name">
+        {
+          named ? (
+            <>
+              <span class="sr-only">{site.name}</span>
+              <span class="l1" aria-hidden="true">
+                {line1.map(({ ch, d }) => <span class="ch" style={`--d: ${d}`}>{ch}</span>)}
+              </span>
+              <span class="l2" aria-hidden="true">
+                {line2.map(({ ch, d }) => <span class="ch" style={`--d: ${d}`}>{ch === " " ? "\u00a0" : ch}</span>)}
+              </span>
+            </>
+          ) : (
+            <Text value={site.name} />
+          )
+        }
+      </h1>
+    </div>
+
+    <ParticleField />
+
+    <div class="hero-foot">
+      <p class="hero-intro">{site.intro}</p>
+      <div class="hero-actions">
+        <a class="btn btn-signal" href="#contact">Start a conversation <Icon name="arrow-right" /></a>
+        <a class="line-link" href="#projects">See the work <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+
+    <p class="hero-hint label" aria-hidden="true">
+      <span class="scroll-cue"></span> Scroll · or press <kbd>/</kbd> to search
+    </p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: 2rem 1.5rem;
+  }
+
+  .hero-tab {
+    display: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-meta {
+    display: grid;
+    gap: 0.9rem 2rem;
+    align-items: start;
+  }
+
+  .hero-meta p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    line-height: 1.6;
+  }
+
+  .meta-role {
+    flex-direction: column;
+  }
+
+  .meta-strong {
+    color: var(--text);
+  }
+
+  .meta-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .meta-links {
+    display: flex;
+    gap: 0.25rem;
+    margin-block: -0.5rem;
+  }
+
+  .meta-status {
+    align-items: center;
+    color: var(--text);
+  }
+
+  .status-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px var(--signal-soft);
+  }
+
+  /* The name is sized to the width it has (container units), so it never overflows. */
+  .name-wrap {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    container-type: inline-size;
+  }
+
+  .hero-name {
+    display: grid;
+    padding-top: clamp(2.5rem, 7vh, 5rem);
+    font-size: min(18.2cqi, 15rem);
+    line-height: 0.84;
+    letter-spacing: -0.012em;
+  }
+
+  .l1,
+  .l2 {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  .l2 {
+    color: var(--accent);
+  }
+
+  .ch {
+    display: inline-block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .status-dot {
+      animation: pulse 2.4s var(--ease) infinite;
+    }
+
+    .js .ch {
+      opacity: 0;
+      transform: translateY(0.32em) rotate(4deg);
+      animation: rise 0.9s var(--ease) forwards;
+      animation-delay: calc(120ms + var(--d) * 38ms);
+    }
+
+    .js .hero-foot,
+    .js .hero-meta {
+      opacity: 0;
+      animation: fade 0.9s var(--ease) 0.75s forwards;
+    }
+
+    .scroll-cue::after {
+      animation: cue 2s var(--ease) infinite;
+    }
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+
+  @keyframes cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    60%,
+    100% {
+      transform: translateY(260%);
+    }
+  }
+
+  .hero-foot {
+    display: grid;
+    gap: 1.75rem;
+    align-items: end;
+    margin-top: clamp(1.5rem, 4vh, 3rem);
+    padding-top: clamp(1.25rem, 3vh, 2rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-intro {
+    max-width: 38rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+  }
+
+  .hero-hint {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+
+  .scroll-cue {
+    position: relative;
+    width: 2px;
+    height: 1.25rem;
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  .scroll-cue::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 40%;
+    background: var(--signal);
+  }
+
+  @media (max-width: 899.98px) {
+    .hero-inner {
+      padding-top: 5.5rem;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .hero-meta {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    }
+
+    .meta-side {
+      justify-content: flex-end;
+    }
+
+    .hero-foot {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .hero-tab {
+      display: block;
+    }
+
+    .hero-inner {
+      padding-bottom: calc(1.5rem + var(--status-h));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .name-wrap {
+      margin-bottom: auto;
+    }
+
+    .hero-hint {
+      display: flex;
+    }
+  }
+</style>

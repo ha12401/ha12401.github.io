@@ -1,0 +1,27 @@
+---
+/** A numbered page section: file tab, "■ 01 · About", a big headline and an optional intro. */
+import FileTab from "./FileTab.astro";
+import { nav } from "../data/site";
+interface Props {
+  id: string;
+  index: string;
+  eyebrow: string;
+  title: string;
+  intro?: string;
+}
+
+const { id, index, eyebrow, title, intro } = Astro.props;
+const file = nav.find((n) => n.id === id)?.file;
+---
+
+<section id={id} class="section" aria-labelledby={`${id}-title`} data-section>
+  <div class="container">
+    <header class="section-head reveal">
+      <FileTab name={file} />
+      <p class="eyebrow"><span class="num">{index}</span><span aria-hidden="true">·</span>{eyebrow}</p>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {intro && <p class="section-intro">{intro}</p>}
+    </header>
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Rail from "../components/Rail.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Skills from "../components/Skills.astro";
+import Projects from "../components/Projects.astro";
+import Experience from "../components/Experience.astro";
+import Research from "../components/Research.astro";
+import Learning from "../components/Learning.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+import Ticker from "../components/Ticker.astro";
+import Editor from "../components/Editor.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+---
+
+<BaseLayout>
+  <Rail />
+  <div class="shell">
+    <Editor />
+    <main id="main" tabindex="-1">
+      <Hero />
+      <Ticker />
+      <About />
+      <Skills />
+      <Projects />
+      <Experience />
+      <Learning />
+      <Research />
+      <Contact />
+    </main>
+    <Footer />
+  </div>
+  <CommandPalette />
+</BaseLayout>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

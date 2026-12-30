@@ -1,0 +1,176 @@
+---
+/**
+ * Code-editor details on wide screens: line numbers down the left edge, a highlighted
+ * "current line" at the middle of the screen, and a status bar along the bottom.
+ * All decorative, so hidden from screen readers.
+ */
+import Icon from "./Icon.astro";
+import { nav } from "../data/site";
+
+const lines = Array.from({ length: 900 }, (_, i) => i + 1).join("\\A ");
+---
+
+<div class="gutter" aria-hidden="true"></div>
+<div class="cur-line" aria-hidden="true"><span class="cur-num">1</span></div>
+<div class="statusbar" aria-hidden="true">
+  <span class="sb-item sb-branch"><Icon name="branch" /> main</span>
+  <span class="sb-item"><Icon name="x-circle" /> 0 <Icon name="alert" /> 0</span>
+  <span class="sb-spacer"></span>
+  <span class="sb-item sb-file" data-sb-file>{nav[0].file}</span>
+  <span class="sb-item" data-sb-line>Ln 1, Col 1</span>
+  <span class="sb-item">Spaces: 4</span>
+  <span class="sb-item">UTF-8</span>
+  <span class="sb-item">LF</span>
+  <span class="sb-item">Python</span>
+</div>
+
+<style is:inline set:html={`.gutter::before { content: "${lines}"; }`}></style>
+
+<style>
+  .gutter,
+  .cur-line,
+  .statusbar {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .gutter {
+      display: block;
+      position: absolute;
+      z-index: 0;
+      top: 0;
+      bottom: 0;
+      left: var(--rail);
+      width: var(--gutter-col);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .gutter::before {
+      display: block;
+      padding-right: 0.85rem;
+      white-space: pre;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: var(--lh);
+      color: var(--muted);
+      opacity: 0.45;
+    }
+
+    .cur-line {
+      display: block;
+      position: fixed;
+      z-index: 0;
+      left: var(--rail);
+      right: 0;
+      top: 0;
+      height: var(--lh);
+      background: color-mix(in srgb, var(--current-line) 55%, transparent);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .cur-num {
+      position: absolute;
+      left: 0;
+      width: var(--gutter-col);
+      padding-right: 0.85rem;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: var(--lh);
+      color: var(--text);
+      /* Solid, so the faint number underneath does not show through. */
+      background: color-mix(in srgb, var(--current-line) 55%, var(--bg));
+    }
+
+    .statusbar {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      position: fixed;
+      z-index: 45;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--status-h);
+      padding-inline: 0.9rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-2);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .sb-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .sb-item :global(svg) {
+      width: 0.85rem;
+      height: 0.85rem;
+    }
+
+    .sb-branch {
+      color: var(--signal);
+    }
+
+    .sb-file {
+      color: var(--accent);
+    }
+
+    .sb-spacer {
+      flex: 1;
+    }
+  }
+
+  @media (min-width: 900px) and (max-width: 1099.98px) {
+    .statusbar .sb-item:nth-last-child(-n + 4) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const band = document.querySelector<HTMLElement>(".cur-line");
+  const num = band?.querySelector<HTMLElement>(".cur-num");
+  const fileEl = document.querySelector<HTMLElement>("[data-sb-file]");
+  const lineEl = document.querySelector<HTMLElement>("[data-sb-line]");
+  const files = new Map<string, string>();
+  document.querySelectorAll<HTMLElement>("[data-nav-link]").forEach((a) => {
+    if (a.dataset.navLink && a.dataset.file) files.set(a.dataset.navLink, a.dataset.file);
+  });
+
+  if (band && num) {
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const lh = parseFloat(getComputedStyle(band).height) || 30;
+      // The line under the middle of the screen, as in an editor's current-line highlight.
+      const line = Math.floor((window.scrollY + window.innerHeight / 2) / lh);
+      band.style.transform = `translateY(${line * lh - window.scrollY}px)`;
+      num.textContent = String(line + 1);
+      if (lineEl) lineEl.textContent = `Ln ${line + 1}, Col 1`;
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    paint();
+  }
+
+  const setFile = (id: string) => {
+    if (fileEl) fileEl.textContent = files.get(id) ?? fileEl.textContent;
+  };
+  window.addEventListener("sectionchange", (e) => setFile((e as CustomEvent<string>).detail));
+  setFile(document.documentElement.dataset.section || "home");
+</script>

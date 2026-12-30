@@ -1,0 +1,360 @@
+---
+/**
+ * The particle figure. On wide screens it is fixed on the right and re-forms into a new figure
+ * for each section; on phones it sits in the hero. Decorative only, so hidden from screen readers.
+ * With reduced motion it draws each figure still, without the morph.
+ */
+---
+
+<div class="field" aria-hidden="true">
+  <canvas class="field-canvas"></canvas>
+  <p class="field-caption">
+    <span data-field-fig>Fig. 00</span>
+    <i></i>
+    <span data-field-name>Monogram</span>
+    <span class="field-count" data-field-count></span>
+  </p>
+</div>
+
+<style>
+  .field {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .field {
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .field.is-off {
+    opacity: 0;
+  }
+
+  .field-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .field-caption {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .field-caption i {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--signal);
+  }
+
+  .field-count::before {
+    content: "· ";
+  }
+
+  @media (max-width: 1099.98px) {
+    .field {
+      height: min(56vw, 20rem);
+      margin-block: 0.5rem 1.5rem;
+    }
+
+    .field-caption {
+      left: 0;
+      bottom: -0.75rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .field {
+      position: fixed;
+      z-index: 0;
+      top: 0;
+      right: 0;
+      width: 48vw;
+      height: calc(100vh - var(--status-h));
+    }
+
+    .field-caption {
+      right: 1.1rem;
+      top: 50%;
+      writing-mode: vertical-rl;
+      transform: translateY(-50%);
+    }
+  }
+</style>
+
+<script>
+  import { text, sphere, network, networkPaths, workflow, timeline, descent, bars, envelope, type Shape } from "../scripts/shapes";
+
+  const field = document.querySelector<HTMLElement>(".field");
+  const canvas = field?.querySelector<HTMLCanvasElement>("canvas");
+  const ctx = canvas?.getContext("2d");
+
+  if (field && canvas && ctx) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wide = window.matchMedia("(min-width: 1100px)");
+    const N = wide.matches ? 4800 : 2600;
+    const figName = field.querySelector<HTMLElement>("[data-field-name]")!;
+    const figNum = field.querySelector<HTMLElement>("[data-field-fig]")!;
+    field.querySelector<HTMLElement>("[data-field-count]")!.textContent = `${N.toLocaleString("en-US")} pts`;
+
+    const monogram = (document.querySelector(".mark span")?.textContent || "HT").trim();
+    // `make` gets the hovered item (-1 for none): skills re-route the network, projects light a step.
+    const figures: Record<string, { fig: string; name: string; make: (hint: number) => Shape }> = {
+      home: { fig: "00", name: "Globe in orbit", make: () => sphere(N) },
+      about: { fig: "01", name: "Monogram", make: () => text(N, monogram, '800 400px "Big Shoulders Variable", sans-serif') },
+      skills: {
+        fig: "02",
+        name: "Network, one path lit",
+        make: (h) => (h >= 0 ? network(N, networkPaths[h % networkPaths.length]) : network(N)),
+      },
+      projects: { fig: "03", name: "Workflow graph", make: (h) => workflow(N, h) },
+      experience: { fig: "04", name: "Timeline", make: () => timeline(N) },
+      learning: { fig: "05", name: "Gradient descent", make: () => descent(N) },
+      research: { fig: "06", name: "Benchmark", make: () => bars(N) },
+      contact: { fig: "07", name: "Envelope", make: () => envelope(N) },
+    };
+    const cache = new Map<string, Shape>();
+
+    // Particle state, in CSS pixels.
+    const x = new Float32Array(N);
+    const y = new Float32Array(N);
+    const vx = new Float32Array(N);
+    const vy = new Float32Array(N);
+    const tx = new Float32Array(N);
+    const ty = new Float32Array(N);
+    const k = new Float32Array(N);
+    let tone: Uint8Array = new Uint8Array(N);
+    let shape: Shape | null = null;
+    let current = "home";
+    let hint = -1;
+    let hintLabel = "";
+    let width = 0;
+    let height = 0;
+    let running = false;
+    let visible = true;
+    let pointerX = -1e4;
+    let pointerY = -1e4;
+    let pointerAt = 0;
+    let colors = ["#36d6ec", "#b5ef78", "#36d6ec"];
+
+    for (let i = 0; i < N; i++) k[i] = 0.018 + Math.random() * 0.03;
+
+    const readColors = () => {
+      const s = getComputedStyle(document.documentElement);
+      const accent = s.getPropertyValue("--accent").trim() || colors[0];
+      const signal = s.getPropertyValue("--signal").trim() || colors[1];
+      colors = [accent, signal, accent];
+    };
+
+    const place = () => {
+      if (!shape || !width) return;
+      let boxW = width * (wide.matches ? 0.74 : 0.92);
+      let boxH = height * (wide.matches ? 0.56 : 0.86);
+      let cx = width * (wide.matches ? 0.54 : 0.5);
+      let cy = height * 0.5;
+      // On wide screens the first figure sits in the space beside the second line of the name
+      // (measured as if the page were at the top, so it stays put while scrolling).
+      const line = document.querySelector(".hero-name .l2");
+      const column = document.querySelector(".section .measure");
+      if (current !== "home" && wide.matches && column) {
+        // Other figures sit in the space to the right of the reading column.
+        const c = canvas.getBoundingClientRect();
+        const left = Math.max(column.getBoundingClientRect().right - c.left + 40, 0);
+        const right = width - 56;
+        if (right - left > 240) {
+          boxW = right - left;
+          cx = (left + right) / 2;
+        }
+      } else if (current === "home" && wide.matches && line) {
+        const r = line.getBoundingClientRect();
+        const c = canvas.getBoundingClientRect();
+        const left = Math.max(r.right - c.left + 48, 0);
+        const right = width - 56;
+        if (right - left > 180) {
+          boxW = right - left;
+          boxH = r.height * 1.9;
+          cx = (left + right) / 2;
+          cy = r.top + window.scrollY - c.top + r.height / 2;
+        }
+      }
+      const scale = Math.min(boxW / (2 * shape.aspect), boxH / 2);
+      for (let i = 0; i < N; i++) {
+        tx[i] = cx + shape.pos[i * 2] * scale;
+        ty[i] = cy + shape.pos[i * 2 + 1] * scale;
+      }
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const size = wide.matches ? 1.7 : 1.5;
+      for (const t of [2, 0, 1]) {
+        ctx.fillStyle = colors[t];
+        ctx.globalAlpha = t === 2 ? 0.3 : t === 0 ? 0.78 : 0.95;
+        for (let i = 0; i < N; i++) if (tone[i] === t) ctx.fillRect(x[i], y[i], size, size);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const step = () => {
+      if (!running) return;
+      const R = Math.min(width, height) * 0.12;
+      const R2 = R * R;
+      const pointerLive = performance.now() - pointerAt < 1200;
+      let energy = 0;
+      for (let i = 0; i < N; i++) {
+        let ax = (tx[i] - x[i]) * k[i];
+        let ay = (ty[i] - y[i]) * k[i];
+        if (pointerLive) {
+          const dx = x[i] - pointerX;
+          const dy = y[i] - pointerY;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const d = Math.sqrt(d2) + 0.01;
+            const f = (1 - d2 / R2) * 2.2;
+            ax += (dx / d) * f;
+            ay += (dy / d) * f;
+          }
+        }
+        vx[i] = (vx[i] + ax) * 0.84;
+        vy[i] = (vy[i] + ay) * 0.84;
+        x[i] += vx[i];
+        y[i] += vy[i];
+        energy += Math.abs(vx[i]) + Math.abs(vy[i]);
+      }
+      draw();
+      if (energy / N < 0.02 && !pointerLive) {
+        running = false;
+        return;
+      }
+      requestAnimationFrame(step);
+    };
+
+    const start = () => {
+      if (running || !shape || reduce.matches || !visible || document.hidden || !width) return;
+      running = true;
+      requestAnimationFrame(step);
+    };
+
+    const snap = () => {
+      x.set(tx);
+      y.set(ty);
+      vx.fill(0);
+      vy.fill(0);
+      draw();
+    };
+
+    const show = (id: string) => {
+      const figure = figures[id] ?? figures.home;
+      if (id !== current) hint = -1;
+      const key = `${id}:${hint}`;
+      let next = cache.get(key);
+      if (!next) {
+        next = figure.make(hint);
+        cache.set(key, next);
+      }
+      shape = next;
+      current = id in figures ? id : "home";
+      const off = wide.matches && current === "projects";
+      field.classList.toggle("is-off", off);
+      tone = next.tone;
+      figNum.textContent = `Fig. ${figure.fig}`;
+      figName.textContent = hint >= 0 && hintLabel ? `${figure.name.split(",")[0]} · ${hintLabel}` : figure.name;
+      place();
+      if (reduce.matches) snap();
+      else start();
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const first = width === 0;
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (first) {
+        // Start scattered, then gather into the first figure.
+        for (let i = 0; i < N; i++) {
+          x[i] = Math.random() * width;
+          y[i] = Math.random() * height;
+        }
+      }
+      if (!shape) return;
+      place();
+      if (reduce.matches) snap();
+      else {
+        draw();
+        start();
+      }
+    };
+
+    readColors();
+    new ResizeObserver(resize).observe(canvas);
+
+    new MutationObserver(() => {
+      readColors();
+      draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      start();
+    }).observe(field);
+
+    document.addEventListener("visibilitychange", start);
+    reduce.addEventListener("change", () => (reduce.matches ? snap() : start()));
+
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        const rect = canvas.getBoundingClientRect();
+        pointerX = event.clientX - rect.left;
+        pointerY = event.clientY - rect.top;
+        if (pointerX < -50 || pointerY < -50 || pointerX > rect.width + 50 || pointerY > rect.height + 50) return;
+        pointerAt = performance.now();
+        start();
+      },
+      { passive: true },
+    );
+
+    // Pointing at a skill or project changes the figure for that section.
+    document.querySelectorAll<HTMLElement>("[data-hint-index]").forEach((el) => {
+      const on = () => {
+        if (!wide.matches || el.dataset.hintSection !== current) return;
+        hint = Number(el.dataset.hintIndex);
+        hintLabel = el.dataset.hintLabel || "";
+        show(current);
+      };
+      const off = (event: Event) => {
+        const next = (event as FocusEvent).relatedTarget as Node | null;
+        if (next && el.contains(next)) return;
+        if (!wide.matches || el.dataset.hintSection !== current || hint !== Number(el.dataset.hintIndex)) return;
+        hint = -1;
+        show(current);
+      };
+      el.addEventListener("pointerenter", on);
+      el.addEventListener("focusin", on);
+      el.addEventListener("pointerleave", off);
+      el.addEventListener("focusout", off);
+    });
+
+    window.addEventListener("sectionchange", (event) => {
+      if (wide.matches) show((event as CustomEvent<string>).detail);
+    });
+
+    // The monogram needs the display font; wait for it before drawing the first figure.
+    const fontReady = document.fonts?.load('800 400px "Big Shoulders Variable"').catch(() => []) ?? Promise.resolve([]);
+    fontReady.then(() => show(wide.matches ? document.documentElement.dataset.section || "home" : "home"));
+  }
+</script>

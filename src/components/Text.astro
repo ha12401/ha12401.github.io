@@ -1,0 +1,27 @@
+---
+/**
+ * Renders a piece of content text. Values written as [placeholder] are shown in the
+ * amber placeholder style so they are easy to find and replace.
+ */
+import { isPlaceholder } from "../data/site";
+
+interface Props {
+  value: string;
+  as?: "span" | "p" | "h1" | "h2" | "h3" | "li" | "dd" | "strong";
+  class?: string;
+}
+
+const { value, as: Tag = "span", class: className } = Astro.props;
+// Also catches mixed values such as "[Start] – [End]".
+const placeholder = isPlaceholder(value) || /\[[^\]]+\]/.test(value);
+---
+
+{
+  placeholder ? (
+    <Tag class={className}>
+      <span class="placeholder" title="Placeholder: edit src/data/site.ts">{value}</span>
+    </Tag>
+  ) : (
+    <Tag class={className}>{value}</Tag>
+  )
+}

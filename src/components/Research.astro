@@ -1,0 +1,63 @@
+---
+import Section from "./Section.astro";
+import Text from "./Text.astro";
+import ExtLink from "./ExtLink.astro";
+import { research } from "../data/site";
+---
+
+<Section id="research" index="06" eyebrow="Research" title="Evaluation & research." intro={research.intro}>
+  <ol class="rows measure">
+    {
+      research.items.map((item, i) => (
+        <li class="row reveal" style={`--i: ${i}`}>
+          <span class="row-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <article class="entry" aria-labelledby={`research-${i}`}>
+            <p class="entry-meta label">
+              <Text value={item.kind} class="entry-kind" />
+              <Text value={item.venue} />
+            </p>
+            <h3 id={`research-${i}`}>
+              <Text value={item.title} />
+            </h3>
+            <Text as="p" value={item.summary} class="entry-summary" />
+            <ExtLink href={item.link} label="Read it" todo="Add link to the work" />
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  .entry {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .entry-meta :global(.entry-kind) {
+    color: var(--signal);
+  }
+
+  h3 {
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+  }
+
+  h3 :global(.placeholder) {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-transform: none;
+  }
+
+  .entry :global(.entry-summary) {
+    max-width: 40rem;
+    color: var(--text-2);
+  }
+</style>

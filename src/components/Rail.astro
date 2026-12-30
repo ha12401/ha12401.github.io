@@ -1,0 +1,354 @@
+---
+/**
+ * Site navigation. On wide screens it is a fixed rail on the left (monogram, numbered links,
+ * tools). On phones the monogram and tools sit in a top bar and the links in a bottom tab bar.
+ */
+import Icon from "./Icon.astro";
+import { nav, site, isPlaceholder } from "../data/site";
+
+const initials = isPlaceholder(site.name)
+  ? "</>"
+  : site.name
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+---
+
+<header class="rail">
+  <span class="progress" aria-hidden="true"><i></i></span>
+  <a class="mark" href="#home" aria-label={isPlaceholder(site.name) ? "Back to top" : `${site.name}, back to top`}>
+    <span aria-hidden="true">{initials}</span>
+  </a>
+
+  <nav class="rail-nav" aria-label="Sections">
+    <ul>
+      {
+        nav.map((item, i) => (
+          <li>
+            <a href={`#${item.id}`} data-nav-link={item.id} data-file={item.file} aria-current={i === 0 ? "true" : undefined}>
+              <span class="nav-num" aria-hidden="true">{String(i).padStart(2, "0")}</span>
+              <span class="nav-label">{item.label}</span>
+              <span class="nav-short">{item.short}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="rail-tools">
+    <button class="icon-btn" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+      <Icon name="search" />
+      <span class="sr-only">Search sections and links</span>
+    </button>
+    <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+      <Icon name="sun" class="i-sun" />
+      <Icon name="moon" class="i-moon" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .rail {
+    position: fixed;
+    z-index: 40;
+    background: var(--bg);
+  }
+
+  .progress {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .progress i {
+    position: absolute;
+    inset: 0;
+    background: var(--signal);
+    transform-origin: 0 0;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.85rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    transition: color 0.2s var(--ease);
+  }
+
+  .mark span {
+    background: linear-gradient(90deg, var(--accent) 52%, var(--signal) 52%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .rail-nav ul {
+    display: flex;
+  }
+
+  .rail-nav a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.2s var(--ease);
+  }
+
+  .rail-nav a::before {
+    content: "";
+    position: absolute;
+    background: var(--signal);
+    transform: scale(0);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .nav-num {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .rail-nav a:hover,
+  .rail-nav a[aria-current="true"] {
+    color: var(--text);
+  }
+
+  .rail-nav a[aria-current="true"] .nav-num {
+    color: var(--signal);
+  }
+
+  .rail-nav a[aria-current="true"]::before {
+    transform: none;
+  }
+
+  .rail-tools {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .theme-btn :global(.i-moon),
+  :global([data-theme="light"]) .theme-btn :global(.i-sun) {
+    display: none;
+  }
+
+  :global([data-theme="light"]) .theme-btn :global(.i-moon) {
+    display: block;
+  }
+
+  /* ---------- Phones and small tablets: top bar + bottom tab bar ---------- */
+  @media (max-width: 899.98px) {
+    .rail {
+      inset: 0 0 auto 0;
+      height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: calc(var(--gutter) - 0.5rem);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress {
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+    }
+
+    .progress i {
+      transform: scaleX(var(--progress, 0));
+    }
+
+    .mark {
+      width: 3rem;
+      height: 3rem;
+      font-size: 1.6rem;
+    }
+
+    .rail-nav {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .rail-nav ul {
+      justify-content: space-between;
+    }
+
+    .rail-nav li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .rail-nav a {
+      height: 3.75rem;
+      font-size: 0.5625rem;
+      letter-spacing: 0.06em;
+    }
+
+    .rail-nav a::before {
+      top: -1px;
+      left: 22%;
+      right: 22%;
+      height: 2px;
+    }
+
+    .nav-label {
+      display: none;
+    }
+  }
+
+  /* ---------- Wide screens: fixed left rail ---------- */
+  @media (min-width: 900px) {
+    .rail {
+      inset: 0 auto var(--status-h) 0;
+      width: var(--rail);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+
+    .progress {
+      top: 0;
+      bottom: 0;
+      right: -1px;
+      width: 2px;
+    }
+
+    .progress i {
+      transform: scaleY(var(--progress, 0));
+    }
+
+    .mark {
+      height: 5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail-nav {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .rail-nav ul {
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .rail-nav a {
+      height: 4.25rem;
+    }
+
+    .rail-nav a::before {
+      left: -1px;
+      top: 14%;
+      bottom: 14%;
+      width: 2px;
+    }
+
+    .nav-short {
+      display: none;
+    }
+
+    .rail-tools {
+      flex-direction: column;
+      align-items: center;
+      padding: 0.75rem 0 1rem;
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  @media (min-width: 900px) and (max-height: 720px) {
+    .rail-nav a {
+      height: 3.4rem;
+    }
+  }
+</style>
+
+<script>
+  // Highlight the section that crosses the middle of the screen, and tell the rest of the page.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
+  const sections = links
+    .map((a) => document.getElementById(a.dataset.navLink!))
+    .filter((el): el is HTMLElement => !!el);
+
+  const setActive = (id: string) => {
+    if (document.documentElement.dataset.section === id) return;
+    document.documentElement.dataset.section = id;
+    for (const a of links) {
+      if (a.dataset.navLink === id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    }
+    window.dispatchEvent(new CustomEvent("sectionchange", { detail: id }));
+  };
+
+  if ("IntersectionObserver" in window && sections.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: "-50% 0px -50% 0px", threshold: 0 },
+    );
+    sections.forEach((s) => observer.observe(s));
+  }
+  setActive(sections[0]?.id ?? "home");
+
+  // Scroll progress line.
+  const progress = document.querySelector<HTMLElement>(".progress i");
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress?.style.setProperty("--progress", String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    },
+    { passive: true },
+  );
+  window.addEventListener("resize", paint);
+  paint();
+
+  // Theme: dark by default, light if the visitor chooses it (saved for the next visit).
+  const root = document.documentElement;
+  const toggles = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const sync = () => {
+    const light = root.dataset.theme === "light";
+    toggles.forEach((b) => b.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme"));
+    meta?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim() || (light ? "#f4f6fa" : "#1b2434"));
+  };
+  const toggleTheme = () => {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem("theme", root.dataset.theme);
+    } catch {
+      /* private mode: the choice lasts for this visit only */
+    }
+    sync();
+  };
+  toggles.forEach((b) => b.addEventListener("click", toggleTheme));
+  window.addEventListener("themetoggle", toggleTheme);
+  sync();
+</script>

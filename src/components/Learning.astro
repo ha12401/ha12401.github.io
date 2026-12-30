@@ -1,0 +1,98 @@
+---
+import Section from "./Section.astro";
+import { learning } from "../data/site";
+
+const icon = { Done: "done", "In progress": "doing", Next: "next" } as const;
+---
+
+<Section id="learning" index="05" eyebrow="Learning" title="Learning the foundations." intro={learning.intro}>
+  <ul class="learn measure">
+    {
+      learning.items.map((item, i) => (
+        <li class={`learn-row reveal is-${icon[item.status]}`} style={`--i: ${i % 3}`}>
+          <span class="mark" aria-hidden="true" />
+          <span class="topic">{item.topic}</span>
+          <span class="status label">{item.status}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .learn {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .learn-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding-block: 1.35rem;
+    border-top: 1px solid var(--border);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .learn-row:hover {
+    background: var(--surface);
+  }
+
+  .topic {
+    font-size: var(--step-1);
+    color: var(--text);
+  }
+
+  .status {
+    font-size: 0.75rem;
+  }
+
+  /* Square markers: filled = done, half = in progress, outline = next. */
+  .mark {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid currentColor;
+  }
+
+  .is-done {
+    color: var(--accent);
+  }
+
+  .is-done .mark {
+    background: currentColor;
+  }
+
+  .is-doing {
+    color: var(--signal);
+  }
+
+  .is-doing .mark {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+
+  .is-next {
+    color: var(--muted);
+  }
+
+  .is-done .status,
+  .is-doing .status,
+  .is-next .status {
+    color: inherit;
+  }
+
+  .is-next .topic {
+    color: var(--text-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-doing .mark {
+      animation: blink 2.4s var(--ease) infinite;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.45;
+    }
+  }
+</style>

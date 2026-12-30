@@ -1,0 +1,589 @@
+/* =========================================================================
+   Design tokens. Dark is the default; [data-theme="light"] switches palettes.
+   ========================================================================= */
+:root {
+  /* Colours taken from a dark code-editor theme: navy panels, cyan, lime and yellow syntax colours. */
+  --bg: #1b2434;
+  --bg-2: #161c29;
+  --surface: #1f2a3c;
+  --surface-2: #26334a;
+  --border: #2c3a52;
+  --line: rgb(54 214 236 / 0.04);
+  --text: #e6edf7;
+  --text-2: #b9c5d8;
+  --muted: #8e9db8;
+  --accent: #36d6ec;
+  --accent-soft: rgb(54 214 236 / 0.12);
+  --signal: #b5ef78;
+  --on-signal: #121a09;
+  --signal-soft: rgb(181 239 120 / 0.14);
+  --code-yellow: #f2d675;
+  --code-violet: #d0a0f0;
+  --code-orange: #f0b040;
+  --current-line: #2c3b56;
+  --warn: #f0b040;
+  --warn-soft: rgb(240 176 64 / 0.08);
+  --warn-line: rgb(240 176 64 / 0.55);
+  --shadow: #36d6ec;
+  --glow-a: rgb(54 214 236 / 0.07);
+  --glow-b: rgb(181 239 120 / 0.04);
+  color-scheme: dark;
+
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: "Big Shoulders Variable", "Arial Narrow", "Inter Variable", sans-serif;
+
+  --step--2: 0.6875rem;
+  --step--1: 0.8125rem;
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.3rem);
+  --step-2: clamp(1.75rem, 1.45rem + 1.3vw, 2.5rem);
+  --step-3: clamp(2.75rem, 2rem + 3.4vw, 4.75rem);
+
+  --rail: 5rem;
+  --lh: 1.9rem;
+  --gutter-col: 3.25rem;
+  --status-h: 1.6rem;
+  --container: 74rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius: 3px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-2: #e9edf4;
+  --surface: #ffffff;
+  --surface-2: #e3e8f0;
+  --border: #c9d2e0;
+  --line: rgb(8 112 138 / 0.06);
+  --text: #1b2434;
+  --text-2: #36435a;
+  --muted: #56637a;
+  --accent: #08708a;
+  --accent-soft: rgb(8 112 138 / 0.1);
+  --signal: #346f0a;
+  --on-signal: #ffffff;
+  --signal-soft: rgb(52 111 10 / 0.12);
+  --code-yellow: #8a6100;
+  --code-violet: #7a3fa8;
+  --code-orange: #9a5a00;
+  --current-line: #e3e9f3;
+  --warn: #8a5300;
+  --warn-soft: rgb(176 108 0 / 0.08);
+  --warn-line: rgb(138 83 0 / 0.6);
+  --shadow: #1b2434;
+  --glow-a: rgb(8 112 138 / 0.08);
+  --glow-b: rgb(58 125 12 / 0.05);
+  color-scheme: light;
+}
+
+/* ========================= Base ========================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+  }
+}
+
+/* Flat editor navy with soft colour fields behind everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, var(--glow-a), transparent 65%),
+    radial-gradient(50rem 30rem at -10% 110%, var(--glow-b), transparent 65%),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 50% 100%;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: top 0.2s var(--ease);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.shell {
+  min-height: 100vh;
+}
+
+.shell {
+  position: relative;
+}
+
+@media (min-width: 900px) {
+  .shell {
+    padding-left: var(--rail);
+  }
+
+  /* Leave room for the line numbers. */
+  .shell .container {
+    padding-left: calc(var(--gutter) + var(--gutter-col));
+  }
+
+}
+
+.container {
+  width: 100%;
+  max-width: 92rem;
+  padding-inline: var(--gutter);
+}
+
+/* Reading width for section content; the particle figure lives to the right of it. */
+.measure {
+  max-width: 52rem;
+}
+
+@media (min-width: 1100px) {
+  .measure {
+    max-width: min(52rem, 56vw);
+  }
+}
+
+/* ========================= Labels and type ========================= */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--signal);
+}
+
+.eyebrow .num {
+  color: var(--signal);
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ========================= Sections ========================= */
+.section {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(5rem, 11vw, 8.5rem);
+}
+
+.section-head {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 52rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.section-head h2 {
+  font-size: var(--step-3);
+}
+
+.section-intro {
+  max-width: 46rem;
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* Numbered rows used by Skills, Projects, Experience and Research. */
+.rows {
+  border-bottom: 1px solid var(--border);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 720px) {
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+}
+
+.row-num {
+  padding-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--signal);
+}
+
+/* ========================= Tags, buttons, links ========================= */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.4rem;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+
+.btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.btn-signal {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+
+.btn-outline {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-signal:hover,
+.btn-outline:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+}
+
+.btn:active {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Underlined uppercase link: "SEE THE WORK ->" */
+.line-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.line-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  transition: transform 0.35s var(--ease), background-color 0.2s var(--ease);
+}
+
+.line-link:hover {
+  color: var(--signal);
+}
+
+.line-link svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 0.25s var(--ease);
+}
+
+.line-link:hover svg {
+  transform: translateX(4px);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.icon-btn:hover {
+  color: var(--signal);
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.icon-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+/* ========================= Placeholders ========================= */
+/* Anything still to fill in from src/data/site.ts. */
+.placeholder {
+  color: var(--warn);
+  background: var(--warn-soft);
+  outline: 1px dashed var(--warn-line);
+  outline-offset: 2px;
+  padding-inline: 0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.placeholder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px dashed var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.tag:has(.placeholder) {
+  border-style: dashed;
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+}
+
+.tag .placeholder {
+  outline: none;
+  background: none;
+  padding: 0;
+}
+
+/* ========================= Reveal on scroll ========================= */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.8s var(--ease),
+      transform 0.8s var(--ease);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .section-head.reveal h2 {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.35em);
+    transition:
+      clip-path 1s var(--ease) 0.1s,
+      transform 1s var(--ease) 0.1s;
+  }
+
+  .js .section-head.reveal.is-visible h2 {
+    clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+    transform: none;
+  }
+}
+
+/* ========================= Editor details ========================= */
+/* A file tab like the ones in a code editor, shown above each section. */
+.file-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.85rem;
+  border-top: 2px solid var(--accent);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.file-tab .ext {
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.file-tab .x {
+  margin-left: 0.4rem;
+  color: var(--muted);
+}
+
+.ext-py { color: var(--code-yellow); }
+.ext-md { color: var(--accent); }
+.ext-yml { color: var(--code-violet); }
+.ext-json { color: var(--code-orange); }
+.ext-ipynb { color: var(--code-orange); }
+.ext-sh { color: var(--signal); }

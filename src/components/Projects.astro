@@ -1,0 +1,324 @@
+---
+import Section from "./Section.astro";
+import Text from "./Text.astro";
+import Display from "./Display.astro";
+import ExtLink from "./ExtLink.astro";
+import { projects, site, isPlaceholder } from "../data/site";
+import { halftone } from "../scripts/halftone";
+
+const cards = projects.map((p, i) => ({
+  ...p,
+  dots: halftone(p.cover ?? "nodes", 101 + i * 17),
+  badge: p.badge ?? p.title.slice(0, 2).toUpperCase(),
+}));
+---
+
+<Section
+  id="projects"
+  index="03"
+  eyebrow="Projects"
+  title="Selected work."
+  intro="Projects I work on, from benchmark design to automation."
+>
+  <ul class="cards">
+    {
+      cards.map((project, i) => (
+        <li class="card-item reveal" style={`--i: ${i}`}>
+          <article class="card" aria-labelledby={`project-${i}`}>
+            <div class="cover" aria-hidden="true">
+              <svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice">
+                {project.dots.map((d) => (
+                  <circle cx={d.x} cy={d.y} r={d.r.toFixed(2)} opacity={d.o.toFixed(2)} class={d.lit ? "lit" : undefined} />
+                ))}
+              </svg>
+              <span class="badge">{project.badge}</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-head">
+                <h3 id={`project-${i}`}>
+                  <Display value={project.title} />
+                </h3>
+                {project.kind && <span class="kind">{project.kind}</span>}
+              </div>
+              {project.period && <p class="period">{project.period}</p>}
+
+              <div class="summary-wrap">
+                <Text as="p" value={project.summary} class="summary" />
+                <button class="more" type="button" aria-expanded="false" hidden>
+                  Read more
+                </button>
+              </div>
+
+              {project.steps && (
+                <ol class="steps" aria-label={`How ${project.title} works`}>
+                  {project.steps.map((step, k) => (
+                    <li>
+                      <span class="step-num" aria-hidden="true">{String(k + 1).padStart(2, "0")}</span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              <ul class="tags card-tags" aria-label={`${project.title}: topics and tools`}>
+                {project.tags.map((tag) => <Text as="li" value={tag} class="tag" />)}
+              </ul>
+
+              {(project.github || project.demo) && (
+                <div class="card-links">
+                  <ExtLink href={project.demo} label="Live" icon="arrow" variant="ghost" todo="Add demo link" />
+                  <ExtLink href={project.github} label="GitHub" icon="github" variant="ghost" todo="Add GitHub link" />
+                </div>
+              )}
+            </div>
+            <span class="corner corner-tl" aria-hidden="true" />
+            <span class="corner corner-br" aria-hidden="true" />
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    !isPlaceholder(site.github) && (
+      <p class="more-link reveal">
+        <ExtLink href={site.github} label="More on GitHub" icon="github" />
+      </p>
+    )
+  }
+</Section>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .card-item {
+    display: flex;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    transition: border-color 0.3s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.6);
+  }
+
+  /* ---------- Halftone cover ---------- */
+  .cover {
+    position: relative;
+    aspect-ratio: 300 / 160;
+    overflow: hidden;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cover svg {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .cover circle {
+    fill: var(--accent);
+  }
+
+  .cover circle.lit {
+    fill: var(--signal);
+    opacity: 1;
+  }
+
+  .card:hover .cover svg {
+    transform: scale(1.05);
+  }
+
+  .badge {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.9rem;
+    padding: 0.25rem 0.6rem 0.1rem;
+    background: var(--bg-2);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 2rem + 1.5vw, 3.25rem);
+    line-height: 1;
+    color: var(--text);
+  }
+
+  /* ---------- Body ---------- */
+  .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.4rem 1.4rem 1.5rem;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h3 {
+    font-size: clamp(1.8rem, 1.5rem + 1vw, 2.25rem);
+    line-height: 0.95;
+  }
+
+  .kind {
+    flex: none;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .period {
+    margin-top: -0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--signal);
+  }
+
+  .summary-wrap {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+  }
+
+  .summary-wrap :global(.summary) {
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .summary-wrap.is-open :global(.summary) {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+  }
+
+  .more {
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  .more:hover {
+    color: var(--signal);
+  }
+
+  .steps {
+    display: grid;
+    gap: 0.4rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--accent);
+    font-size: var(--step--1);
+  }
+
+  .steps li {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    color: var(--signal);
+  }
+
+  .card-tags {
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+
+  .card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-links :global(.btn) {
+    min-height: 2.6rem;
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  /* Corner marks, like crop marks on a print. */
+  .corner {
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 0 solid var(--signal);
+    opacity: 0.8;
+  }
+
+  .corner-tl {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+
+  .corner-br {
+    right: -1px;
+    bottom: -1px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+
+  .more-link {
+    margin-top: 2rem;
+  }
+</style>
+
+<script>
+  // "Read more": only shown when a description is longer than four lines.
+  document.querySelectorAll<HTMLElement>(".summary-wrap").forEach((wrap) => {
+    const text = wrap.querySelector<HTMLElement>(".summary");
+    const button = wrap.querySelector<HTMLButtonElement>(".more");
+    if (!text || !button) return;
+    const check = () => {
+      if (wrap.classList.contains("is-open")) return;
+      button.hidden = text.scrollHeight <= text.clientHeight + 2;
+    };
+    button.addEventListener("click", () => {
+      const open = wrap.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? "Show less" : "Read more";
+    });
+    new ResizeObserver(check).observe(text);
+    check();
+  });
+</script>
