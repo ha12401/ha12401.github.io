@@ -28,9 +28,11 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          # A repository named <user>.github.io is served at the root; any other at /<repo>.
-          SITE_URL: https://${{ github.repository_owner }}.github.io
-          BASE_PATH: ${{ github.event.repository.name == format('{0}.github.io', github.repository_owner) && '/' || format('/{0}', github.event.repository.name) }}
+          # With a custom domain, set the repository variable SITE_URL (for example
+          # https://www.yourname.site) and the site is built for it, served at the root.
+          # Without one: <user>.github.io is served at the root, any other repository at /<repo>.
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
+          BASE_PATH: ${{ (vars.SITE_URL || github.event.repository.name == format('{0}.github.io', github.repository_owner)) && '/' || format('/{0}', github.event.repository.name) }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
