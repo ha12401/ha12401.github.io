@@ -42,7 +42,9 @@ npm run placeholders   # lists every placeholder still left, with its line numbe
 
 - **Projects**: add, remove or reorder entries in `projects`. `github` and `demo` are optional; an
   empty string hides the link.
-- **Résumé**: put your PDF at `public/resume.pdf` and set `resume: "/resume.pdf"`.
+- **Résumé**: the CV at `/resume/` is built from the same data. After changing content, run
+  `SITE_URL=https://ha12401.github.io npm run build`, keep `npm run preview` running, then
+  `npm run resume` to reprint `public/resume.pdf`, and build again.
 - **Social preview image**: after you change your name, role or focus line, run `npm run og` to
   redraw `public/og.png`.
 - **Words that keep their capitals** in the big uppercase headings (such as `n8n`) are listed in

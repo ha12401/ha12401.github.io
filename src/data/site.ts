@@ -27,7 +27,7 @@ export const site = {
   github: "https://github.com/ha12401",
   linkedin: "https://www.linkedin.com/in/hannamariam-teshome-aa5900303",
   /** Optional: put the PDF in public/ and write "/resume.pdf". Empty = hidden. */
-  resume: "",
+  resume: "/resume.pdf",
   /** The line under the role at the top of the page. */
   focus: ["Applied AI", "AI agents", "Model evaluation", "Python"],
   /** The opening paragraph under your name. */

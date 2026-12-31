@@ -1,0 +1,323 @@
+---
+/**
+ * Printable CV built from the same data as the site (src/data/site.ts).
+ * `npm run resume` prints this page to public/resume.pdf.
+ */
+import "@fontsource-variable/inter";
+import "@fontsource-variable/big-shoulders";
+import { site, experience, projects, skills, education, community } from "../data/site";
+
+const location = "Addis Ababa, Ethiopia";
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const siteUrl = Astro.site && !Astro.site.hostname.endsWith("example.com") ? host(Astro.site.href) : "";
+const profile =
+  "Software engineer with 5+ years across full-stack engineering, machine learning, AI agents and model evaluation. " +
+  "I design RL environments and machine learning benchmarks that AI agents are scored on automatically, and before that " +
+  "built MERN, Next.js and Go products for teams in Ethiopia and for international clients. Python first, with TypeScript and Go for products and services.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{site.name} · CV</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="head">
+        <h1>{site.name}</h1>
+        <p class="role">{site.role} · Applied AI & ML Engineering</p>
+        <ul class="contact">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a></li>
+          <li>{location}</li>
+        </ul>
+        <ul class="contact">
+          {siteUrl && <li><a href={Astro.site?.href}>{siteUrl}</a></li>}
+          <li><a href={site.linkedin}>{host(site.linkedin)}</a></li>
+          <li><a href={site.github}>{host(site.github)}</a></li>
+        </ul>
+      </header>
+
+      <section>
+        <h2>Profile</h2>
+        <p>{profile}</p>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          experience.roles.map((role) => (
+            <article class="item">
+              <div class="item-head">
+                <h3>
+                  {role.title}, <span class="org">{role.org}</span>
+                </h3>
+                <span class="when">{role.period}</span>
+              </div>
+              <ul class="points">
+                {role.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              <p class="tech">{role.tags.join(" · ")}</p>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Projects</h2>
+        {
+          projects.map((p) => (
+            <article class="item">
+              <div class="item-head">
+                <h3>
+                  {p.title}
+                  {p.kind && <span class="org">, {p.kind}</span>}
+                </h3>
+                {p.period && <span class="when">{p.period}</span>}
+              </div>
+              <p>{p.summary}</p>
+              <p class="tech">{p.tags.join(" · ")}</p>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          {
+            skills.map((s) => (
+              <div>
+                <dt>{s.title}</dt>
+                <dd>{s.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="two">
+        <div>
+          <h2>Education</h2>
+          {
+            education.map((e) => (
+              <article class="item">
+                <div class="item-head">
+                  <h3>{e.study}</h3>
+                  {e.period && <span class="when">{e.period}</span>}
+                </div>
+                <p class="org">{[e.school, e.unit].filter(Boolean).join(" · ")}</p>
+              </article>
+            ))
+          }
+        </div>
+        <div>
+          <h2>Community</h2>
+          {
+            community.map((c) => (
+              <article class="item">
+                <div class="item-head">
+                  <h3>{c.role}</h3>
+                  <span class="when">{c.period}</span>
+                </div>
+                <p class="org">{c.org}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 13mm 14mm;
+  }
+
+  :root {
+    --ink: #1b2434;
+    --ink-2: #3f4b60;
+    --muted: #5c6880;
+    --accent: #08708a;
+    --rule: #d3dae6;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #e9edf3;
+    color: var(--ink);
+    font: 9.4pt/1.45 "Inter Variable", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 13mm 14mm;
+    background: #fff;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+    }
+    .page {
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .head {
+    padding-bottom: 0.75rem;
+    border-bottom: 2.5px solid var(--ink);
+  }
+
+  h1 {
+    margin: 0;
+    font: 800 30pt/0.95 "Big Shoulders Variable", "Inter Variable", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .role {
+    margin: 0.35rem 0 0.35rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .contact {
+    margin: 0.1rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0;
+    font-size: 8.4pt;
+    color: var(--ink-2);
+  }
+
+  .contact li + li::before {
+    content: "·";
+    margin: 0 0.55rem;
+    color: var(--muted);
+  }
+
+  section {
+    margin-top: 0.95rem;
+  }
+
+  h2 {
+    margin: 0 0 0.45rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--rule);
+    font: 700 13pt/1 "Big Shoulders Variable", "Inter Variable", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    break-after: avoid;
+  }
+
+  section > h2 + .item {
+    break-before: avoid;
+  }
+
+  .item {
+    margin-bottom: 0.6rem;
+    break-inside: avoid;
+  }
+
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 9.8pt;
+    font-weight: 700;
+  }
+
+  .org {
+    font-weight: 500;
+    font-style: italic;
+    color: var(--ink-2);
+  }
+
+  p.org {
+    margin: 0.1rem 0 0;
+  }
+
+  .when {
+    flex: none;
+    font-size: 8.4pt;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+  }
+
+  .points {
+    margin: 0.2rem 0 0;
+    padding-left: 1.05rem;
+  }
+
+  .points li + li {
+    margin-top: 0.08rem;
+  }
+
+  .tech {
+    margin-top: 0.2rem;
+    font-size: 8.2pt;
+    color: var(--accent);
+  }
+
+  .skills {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem 1.6rem;
+  }
+
+  .skills div {
+    break-inside: avoid;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.6rem;
+    break-inside: avoid;
+  }
+</style>

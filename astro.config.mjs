@@ -12,5 +12,5 @@ const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export default defineConfig({
   site: process.env.SITE_URL || (vercel ? `https://${vercel}` : "https://example.com"),
   base: process.env.BASE_PATH || "/",
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes("/resume") })],
 });

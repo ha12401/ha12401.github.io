@@ -10,7 +10,8 @@
     "check": "astro check",
     "placeholders": "node scripts/placeholders.mjs",
     "audit": "node scripts/audit.mjs",
-    "og": "node scripts/og.mjs"
+    "og": "node scripts/og.mjs",
+    "resume": "node scripts/resume.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
