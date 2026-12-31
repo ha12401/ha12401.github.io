@@ -82,7 +82,7 @@ export const skills: { title: string; summary: string; icon: IconName; items: st
     title: "Machine Learning & Applied AI",
     summary: "Applying machine learning to practical problems.",
     icon: "brain",
-    items: ["Machine learning", "Applied AI", "ML benchmarks"],
+    items: ["Machine learning", "Reinforcement learning", "Applied AI", "ML benchmarks"],
   },
   {
     title: "AI Agents & Automation",
@@ -94,13 +94,13 @@ export const skills: { title: string; summary: string; icon: IconName; items: st
     title: "Model Evaluation & Benchmarking",
     summary: "Measuring how well models and agents perform.",
     icon: "gauge",
-    items: ["Model evaluation", "Benchmarking", "Agent evaluation"],
+    items: ["LLM evaluation", "RL environments", "Reward modeling", "Automated verification", "Error analysis", "Benchmark engineering"],
   },
   {
     title: "Python & Intelligent Systems",
     summary: "Python as the core language for intelligent systems.",
     icon: "terminal",
-    items: ["Python", "Intelligent systems"],
+    items: ["Python", "Intelligent systems", "Experimental design"],
   },
 ];
 
@@ -172,8 +172,12 @@ export const experience = {
         "Eris: build evaluation challenges that test how AI agents approach real machine learning problems.",
         "Olympus: build machine learning and coding challenges for AI agents.",
         "Every challenge is scored automatically and has to pass review before it is accepted.",
+        "Design and evaluate RL environments that benchmark advanced AI models on reasoning, coding, planning and tool use.",
+        "Write reward functions, automated verifiers and evaluation pipelines that measure task completion and reliability.",
+        "Analyse model trajectories and evaluation results to find failure patterns and make tasks resistant to reward hacking.",
+        "Refine task specifications, reference solutions and verification logic so scoring stays correct, fair and reproducible.",
       ],
-      tags: ["ML benchmarks", "Coding challenges", "Agent evaluation", "Python"],
+      tags: ["ML benchmarks", "RL environments", "Reward modeling", "LLM evaluation", "Python"],
     },
   ],
 };
