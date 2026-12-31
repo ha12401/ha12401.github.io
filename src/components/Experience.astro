@@ -1,7 +1,7 @@
 ---
 import Section from "./Section.astro";
 import Text from "./Text.astro";
-import { experience, education } from "../data/site";
+import { experience, education, community } from "../data/site";
 ---
 
 <Section id="experience" index="04" eyebrow="Experience" title="5+ years of building." intro={experience.intro}>
@@ -38,16 +38,31 @@ import { experience, education } from "../data/site";
       {
         education.map((e) => (
           <li class="edu-item">
-            <p class="label role-period">{e.period}</p>
+            {e.period && <p class="label role-period">{e.period}</p>}
             <p class="edu-study">{e.study}</p>
-            <p class="role-org">
-              {e.school} · {e.unit}
-            </p>
+            <p class="role-org">{[e.school, e.unit].filter(Boolean).join(" · ")}</p>
           </li>
         ))
       }
     </ul>
   </div>
+
+  {
+    community.length > 0 && (
+      <div class="edu measure reveal">
+        <h3 class="label edu-title">Community</h3>
+        <ul class="edu-list">
+          {community.map((c) => (
+            <li class="edu-item">
+              <p class="label role-period">{c.period}</p>
+              <p class="edu-study">{c.role}</p>
+              <p class="role-org">{c.org}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 </Section>
 
 <style>

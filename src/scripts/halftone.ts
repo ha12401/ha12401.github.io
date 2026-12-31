@@ -5,7 +5,7 @@
  */
 import { rng } from "./shapes";
 
-export type Motif = "bars" | "peaks" | "nodes";
+export type Motif = "bars" | "peaks" | "nodes" | "doc";
 export interface Dot {
   x: number;
   y: number;
@@ -64,6 +64,25 @@ const motifs: Record<Motif, (u: number, v: number) => { value: number; hot: bool
     });
     for (const [a, b] of links) near = Math.max(near, 0.75 * gauss(segment(u, v, nodes[a], nodes[b]), 0.028));
     return { value: 0.08 + 0.92 * near, hot };
+  },
+  // A page of text: a bright heading line, then lines of body text.
+  doc: (u, v) => {
+    const page = u > 0.2 && u < 0.8 && v > 0.08 && v < 0.94;
+    if (!page) return { value: 0.06, hot: false };
+    const lines = [
+      { y: 0.2, end: 0.6, heading: true },
+      { y: 0.36, end: 0.72, heading: false },
+      { y: 0.48, end: 0.68, heading: false },
+      { y: 0.6, end: 0.74, heading: false },
+      { y: 0.72, end: 0.56, heading: false },
+      { y: 0.84, end: 0.66, heading: false },
+    ];
+    for (const line of lines) {
+      if (Math.abs(v - line.y) < (line.heading ? 0.05 : 0.03) && u > 0.27 && u < line.end) {
+        return { value: line.heading ? 1 : 0.72, hot: line.heading };
+      }
+    }
+    return { value: 0.2, hot: false };
   },
 };
 

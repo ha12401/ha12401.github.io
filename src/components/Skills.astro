@@ -3,9 +3,12 @@ import Section from "./Section.astro";
 import Text from "./Text.astro";
 import Display from "./Display.astro";
 import { skills } from "../data/site";
+
+const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const count = words[skills.length] ?? String(skills.length);
 ---
 
-<Section id="skills" index="02" eyebrow="Skills" title="Five areas of practice.">
+<Section id="skills" index="02" eyebrow="Skills" title={`${count} areas of practice.`}>
   <ol class="rows measure">
     {
       skills.map((skill, i) => (

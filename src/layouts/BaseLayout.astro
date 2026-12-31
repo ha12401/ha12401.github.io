@@ -30,7 +30,7 @@ const person = name
       "@type": "Person",
       name,
       jobTitle: site.role,
-      alumniOf: education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
+      alumniOf: education.map((e) => ({ "@type": /university/i.test(e.school) ? "CollegeOrUniversity" : "EducationalOrganization", name: e.school })),
       ...(isPlaceholder(site.email) ? {} : { email: `mailto:${site.email}` }),
       ...(site.phone ? { telephone: site.phone.replace(/[^\d+]/g, "") } : {}),
       url: canonical.href,

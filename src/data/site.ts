@@ -57,11 +57,13 @@ export const about = {
   paragraphs: [
     "I am a software engineer with more than five years of experience, working where application development meets machine learning: applied AI, AI agents and automation, and the evaluation of models.",
     "Much of my recent work is about measuring AI. On Project Eris I build machine learning benchmark challenges that AI agents read, attempt and are scored on automatically. Python is the language I reach for first.",
+    "Before the benchmark work I built full-stack products: MERN and Next.js applications, Go APIs and end-to-end test suites, for teams in Ethiopia and for international clients. Training in data structures and algorithms at A2SV shapes how I approach problems.",
   ],
   facts: [
     { label: "Experience", value: "5+ years" },
     { label: "Focus", value: "Applied AI & AI agents" },
     { label: "Also", value: "Model evaluation & benchmarks" },
+    { label: "Full-stack", value: "TypeScript, React, Node.js, Go" },
     { label: "Main language", value: "Python" },
     { label: "Education", value: "Software Engineering, Addis Ababa University" },
     { label: "Based in", value: site.location },
@@ -74,33 +76,63 @@ export type IconName = "code" | "brain" | "bot" | "gauge" | "terminal";
 export const skills: { title: string; summary: string; icon: IconName; items: string[] }[] = [
   {
     title: "Software Engineering",
-    summary: "Designing, building and maintaining applications.",
+    summary: "Designing, building and maintaining applications with clean, modular architecture.",
     icon: "code",
-    items: ["Application development", "Software design", "Python"],
+    items: ["Application development", "Software design", "Clean architecture", "RESTful APIs", "Web security", "CI/CD"],
+  },
+  {
+    title: "Languages",
+    summary: "Python first, with TypeScript and Go for products and services.",
+    icon: "terminal",
+    items: ["Python", "TypeScript", "JavaScript", "Go", "C++", "C#"],
+  },
+  {
+    title: "Full-Stack Development",
+    summary: "Web products end to end, from the API to the interface.",
+    icon: "code",
+    items: [
+      "React", "Next.js", "Angular", "Nuxt.js", "Preact", "Tailwind CSS",
+      "Node.js", "Express", "Nest.js", "Gin", "Django", "Flask", "Prisma", "Mongoose", "OAuth", "JWT",
+    ],
+  },
+  {
+    title: "Data & Infrastructure",
+    summary: "Databases, caching, containers and deployment.",
+    icon: "terminal",
+    items: ["PostgreSQL", "MongoDB", "DynamoDB", "Firebase", "Redis", "Docker", "GitHub Actions", "AWS", "Git"],
   },
   {
     title: "Machine Learning & Applied AI",
-    summary: "Applying machine learning to practical problems.",
+    summary: "Applying machine learning and language models to practical problems.",
     icon: "brain",
-    items: ["Machine learning", "Reinforcement learning", "Applied AI", "ML benchmarks"],
+    items: ["Machine learning", "Reinforcement learning", "Applied AI", "Intelligent systems", "pandas", "OpenAI APIs", "LLaMA 3"],
   },
   {
     title: "AI Agents & Automation",
     summary: "Building AI agents and automated workflows.",
     icon: "bot",
-    items: ["AI agents", "Automation", "n8n"],
+    items: ["AI agents", "Automation", "n8n", "Make"],
   },
   {
     title: "Model Evaluation & Benchmarking",
     summary: "Measuring how well models and agents perform.",
     icon: "gauge",
-    items: ["LLM evaluation", "RL environments", "Reward modeling", "Automated verification", "Error analysis", "Benchmark engineering"],
+    items: [
+      "LLM evaluation", "RL environments", "Reward modeling", "Automated verification",
+      "Error analysis", "Benchmark engineering", "Experimental design",
+    ],
   },
   {
-    title: "Python & Intelligent Systems",
-    summary: "Python as the core language for intelligent systems.",
+    title: "Testing & Quality",
+    summary: "Tests and tooling that keep releases safe.",
     icon: "terminal",
-    items: ["Python", "Intelligent systems", "Experimental design"],
+    items: ["Cypress", "Storybook", "End-to-end testing", "TDD", "ESLint", "Prettier"],
+  },
+  {
+    title: "Algorithms",
+    summary: "Data structures and algorithms, trained at A2SV and used to make back ends faster.",
+    icon: "brain",
+    items: ["Data structures", "Dynamic programming", "Graphs", "Trees", "Sorting"],
   },
 ];
 
@@ -114,7 +146,7 @@ export type Project = {
   period?: string;
   /** Big letters on the card cover, and the dot pattern behind them. */
   badge?: string;
-  cover?: "bars" | "peaks" | "nodes";
+  cover?: "bars" | "peaks" | "nodes" | "doc";
   /** Shown as a small amber note on the card, e.g. to confirm a detail. Remove when done. */
   note?: string;
   summary: string;
@@ -158,11 +190,23 @@ export const projects: Project[] = [
     github: "",
     demo: "",
   },
+  {
+    title: "GitHub ReadMe Generator",
+    kind: "AI web app",
+    badge: "MD",
+    cover: "doc",
+    steps: ["Fetch the repo and its files", "Send them to LLaMA 3", "Get a tailored README.md"],
+    summary:
+      "A web app that fetches repository details and file contents through the GitHub public API, then has LLaMA 3 write a customised README.md, so documentation is generated instead of written by hand. A Next.js front end gives a smooth interface and a Node.js back end handles the API work.",
+    tags: ["Next.js", "Node.js", "GitHub API", "LLaMA 3"],
+    github: "",
+    demo: "",
+  },
 ];
 
 export const experience = {
   intro:
-    "5+ years across software engineering, machine learning, AI agents and model evaluation.",
+    "5+ years across full-stack engineering, machine learning, AI agents and model evaluation.",
   roles: [
     {
       title: "ML benchmark contributor",
@@ -179,17 +223,73 @@ export const experience = {
       ],
       tags: ["ML benchmarks", "RL environments", "Reward modeling", "LLM evaluation", "Python"],
     },
+    {
+      title: "MERN Developer & Backend Lead",
+      org: "DOT Ethiopia",
+      period: "Aug 2024 – Apr 2025",
+      points: [
+        "Led the backend architecture for three MERN applications, building secure, scalable services in TypeScript and Node.js with clean architecture.",
+        "Enforced type safety with DTOs and set up GitHub CI/CD pipelines with ESLint and Prettier.",
+        "Implemented JWT cookies and XSS/CSRF protection, and added Redis caching to cut database load.",
+      ],
+      tags: ["TypeScript", "Node.js", "MongoDB", "React", "Redis"],
+    },
+    {
+      title: "MERN Stack Developer",
+      org: "Hubstaff · chrisFitApp",
+      period: "Jun 2024 – Mar 2025",
+      points: [
+        "Built a real-estate platform for chrisFitApp: a MongoDB, Express.js and Node.js (TypeScript) back end with a React and Next.js front end, SEO-friendly and styled with Tailwind.",
+        "Added secure JWT authentication and worked with ESLint, Prettier and Git workflows.",
+      ],
+      tags: ["Next.js", "React", "Node.js", "MongoDB", "Tailwind CSS"],
+    },
+    {
+      title: "Full Stack Developer",
+      org: "TapToSign",
+      period: "Sep 2024 – Jan 2025",
+      points: [
+        "Delivered end-to-end solutions for two international clients, including the TapToSign digital-signature platform.",
+        "Built high-performance RESTful APIs in Go (Gin, net/http) with PostgreSQL and Redis for low-latency services.",
+        "Developed a responsive Preact and TypeScript single-page app with Tailwind CSS, containerised the services with Docker and set up CI/CD with GitHub Actions.",
+      ],
+      tags: ["Go", "PostgreSQL", "Redis", "Preact", "Docker"],
+    },
+    {
+      title: "Nuxt.js Front-End & QA Developer",
+      org: "Aldia",
+      period: "Oct 2024",
+      points: [
+        "Designed end-to-end test suites with Cypress and built them into the CI/CD pipeline.",
+        "Applied component-driven development and TDD, ramping up quickly on Storybook and Cypress.",
+      ],
+      tags: ["Nuxt.js", "Cypress", "Storybook", "TDD"],
+    },
   ],
 };
 
 export const education = [
   {
-    study: "Software Engineering",
+    study: "Bachelor's degree, Software Engineering",
     school: "Addis Ababa University",
     unit: "School of Software Engineering",
     period: "Graduate",
   },
+  {
+    study: "Data Structures & Algorithms",
+    school: "A2SV",
+    unit: "Intensive training program, graduated",
+    period: "Jan 2024 – May 2025",
+  },
+  {
+    study: "MERN Stack Development",
+    school: "DOT Ethiopia",
+    unit: "",
+    period: "",
+  },
 ];
+
+export const community = [{ role: "Volunteer", org: "n8n", period: "Jun 2026" }];
 
 export type LearningStatus = "Done" | "In progress" | "Next";
 
